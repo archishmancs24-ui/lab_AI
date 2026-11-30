@@ -1,0 +1,49 @@
+
+class VacuumCleanerAgent:
+    def __init__(self):
+        self.rooms = {
+            'A': 'Dirty',
+            'B': 'Dirty'
+        }
+        self.location = 'A'
+
+    def display(self):
+        print("\nRoom Status:")
+        for room, status in self.rooms.items():
+            print(room, ":", status)
+
+    def clean(self):
+        print("\nVacuum Cleaner is in Room", self.location)
+
+        if self.rooms[self.location] == 'Dirty':
+            print("Room is Dirty. Cleaning...")
+            self.rooms[self.location] = 'Clean'
+        else:
+            print("Room is already Clean.")
+
+    def move(self):
+        if self.location == 'A':
+            self.location = 'B'
+        else:
+            self.location = 'A'
+
+        print("Moving to Room", self.location)
+
+    def run(self):
+        print("=== Vacuum Cleaner Intelligent Agent ===")
+
+        while 'Dirty' in self.rooms.values():
+            self.display()
+            self.clean()
+            self.move()
+
+        self.display()
+        print("\nAll Rooms are Clean!")
+        print("Task Completed Successfully.")
+
+
+# Create Agent
+agent = VacuumCleanerAgent()
+
+# Run Agent
+agent.run()
