@@ -1,0 +1,73 @@
+
+# N-Queens using Simulated Annealing
+
+import random
+import math
+
+N = 8
+
+def heuristic(board):
+    conflicts = 0
+
+    for i in range(N):
+        for j in range(i + 1, N):
+            if board[i] == board[j]:
+                conflicts += 1
+
+            if abs(board[i] - board[j]) == abs(i - j):
+                conflicts += 1
+
+    return conflicts
+
+
+def simulated_annealing():
+    board = [random.randint(0, N-1) for _ in range(N)]
+
+    temperature = 1000
+    cooling_rate = 0.995
+
+    while temperature > 0.01:
+        current = heuristic(board)
+
+        if current == 0:
+            return board
+
+        col = random.randint(0, N-1)
+        row = random.randint(0, N-1)
+
+        new_board = board[:]
+        new_board[col] = row
+
+        new_cost = heuristic(new_board)
+        delta = new_cost - current
+
+        if delta < 0:
+            board = new_board
+
+        elif random.random() < math.exp(-delta / temperature):
+            board = new_board
+
+        temperature *= cooling_rate
+
+    if heuristic(board) == 0:
+        return board
+
+    return None
+
+
+solution = None
+
+while solution is None:
+    solution = simulated_annealing()
+
+print("Simulated Annealing Solution:")
+
+for row in range(N):
+    for col in range(N):
+        if solution[col] == row:
+            print("Q", end=" ")
+        else:
+            print(".", end=" ")
+    print()
+
+print("Conflicts:", heuristic(solution))
