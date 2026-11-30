@@ -1,0 +1,80 @@
+
+# 8 Puzzle using Iterative Deepening Search (IDS)
+
+def depth_limited_search(state, goal, depth, path, visited):
+    if state == goal:
+        return path + [state]
+
+    if depth == 0:
+        return None
+
+    visited.add(state)
+
+    zero = state.index(0)
+    row, col = divmod(zero, 3)
+
+    moves = []
+
+    if row > 0:
+        moves.append(zero - 3)
+    if row < 2:
+        moves.append(zero + 3)
+    if col > 0:
+        moves.append(zero - 1)
+    if col < 2:
+        moves.append(zero + 1)
+
+    for move in moves:
+        new_state = list(state)
+        new_state[zero], new_state[move] = (
+            new_state[move], new_state[zero]
+        )
+
+        new_state = tuple(new_state)
+
+        if new_state not in visited:
+            result = depth_limited_search(
+                new_state, goal, depth - 1,
+                path + [state], visited
+            )
+
+            if result:
+                return result
+
+    visited.remove(state)
+    return None
+
+
+def ids(start, goal, max_depth=30):
+    for depth in range(max_depth + 1):
+        visited = set()
+
+        result = depth_limited_search(
+            start, goal, depth, [], visited
+        )
+
+        if result:
+            return result
+
+    return None
+
+
+start = (1, 2, 3,
+         4, 0, 6,
+         7, 5, 8)
+
+goal = (1, 2, 3,
+        4, 5, 6,
+        7, 8, 0)
+
+result = ids(start, goal)
+
+if result:
+    print("IDS Solution:")
+    for state in result:
+        print(state[:3])
+        print(state[3:6])
+        print(state[6:])
+        print()
+else:
+    print("No Solution Found")
