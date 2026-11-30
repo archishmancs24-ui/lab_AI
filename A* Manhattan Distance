@@ -1,0 +1,101 @@
+
+# 8 Puzzle using A* Algorithm
+
+import heapq
+
+start = (1, 2, 3,
+         4, 0, 6,
+         7, 5, 8)
+
+goal = (1, 2, 3,
+        4, 5, 6,
+        7, 8, 0)
+
+
+def heuristic(state):
+    distance = 0
+
+    for i in range(9):
+        if state[i] != 0:
+            target = goal.index(state[i])
+
+            r1, c1 = divmod(i, 3)
+            r2, c2 = divmod(target, 3)
+
+            distance += abs(r1-r2) + abs(c1-c2)
+
+    return distance
+
+
+def get_neighbors(state):
+    zero = state.index(0)
+    row, col = divmod(zero, 3)
+
+    moves = []
+
+    if row > 0:
+        moves.append(zero - 3)
+    if row < 2:
+        moves.append(zero + 3)
+    if col > 0:
+        moves.append(zero - 1)
+    if col < 2:
+        moves.append(zero + 1)
+
+    neighbors = []
+
+    for move in moves:
+        new_state = list(state)
+        new_state[zero], new_state[move] = (
+            new_state[move], new_state[zero]
+        )
+        neighbors.append(tuple(new_state))
+
+    return neighbors
+
+
+def astar(start, goal):
+    pq = [(heuristic(start), 0, start)]
+    cost = {start: 0}
+    parent = {start: None}
+
+    while pq:
+        f, g, state = heapq.heappop(pq)
+
+        if g != cost[state]:
+            continue
+
+        if state == goal:
+            path = []
+            while state is not None:
+                path.append(state)
+                state = parent[state]
+
+            return path[::-1]
+
+        for next_state in get_neighbors(state):
+            new_cost = g + 1
+
+            if new_cost < cost.get(next_state, float('inf')):
+                cost[next_state] = new_cost
+                parent[next_state] = state
+
+                priority = new_cost + heuristic(next_state)
+
+                heapq.heappush(
+                    pq, (priority, new_cost, next_state)
+                )
+
+    return None
+
+
+result = astar(start, goal)
+
+if result:
+    print("A* Solution:")
+    for state in result:
+        for i in range(0, 9, 3):
+            print(state[i:i+3])
+        print()
+else:
+    print("No Solution")
