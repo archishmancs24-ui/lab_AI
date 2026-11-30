@@ -1,0 +1,60 @@
+class ForwardChainingEngine:
+
+  def __init__(self):
+    self.facts = set()
+    self.rules = []  # List of tuples: (set_of_conditions, conclusion)
+
+  def add_fact(self, fact: str):
+    self.facts.add(fact)
+
+  def add_rule(self, conditions: list[str], conclusion: str):
+    self.rules.append((set(conditions), conclusion))
+
+  def infer(self, goal: str = None) -> bool:
+    """Derives all possible new facts.
+
+    Stops early if the optional goal is reached.
+    """
+    while True:
+      new_facts_added = False
+
+      for conditions, conclusion in self.rules:
+        # Check if all conditions are satisfied and conclusion isn't already known
+        if (
+            conditions.issubset(self.facts)
+            and conclusion not in self.facts
+        ):
+          print(f"Rule fired: {list(conditions)} -> {conclusion}")
+          self.facts.add(conclusion)
+          new_facts_added = True
+
+          if goal and conclusion == goal:
+            return True
+
+      # Stop if a full pass over all rules yields no new information
+      if not new_facts_added:
+        break
+
+    return goal in self.facts if goal else True
+
+
+# --- Example Usage ---
+if __name__ == "__main__":
+  engine = ForwardChainingEngine()
+
+  # 1. Define Knowledge Base (Rules)
+  engine.add_rule(["has_feathers", "lays_eggs"], "is_bird")
+  engine.add_rule(["is_bird", "cannot_fly", "swims"], "is_penguin")
+  engine.add_rule(["is_penguin", "black_and_white"], "is_emperor_or_adelie")
+
+  # 2. Define Initial Facts (Working Memory)
+  engine.add_fact("has_feathers")
+  engine.add_fact("lays_eggs")
+  engine.add_fact("cannot_fly")
+  engine.add_fact("swims")
+
+  # 3. Run Inference
+  goal_reached = engine.infer(goal="is_penguin")
+
+  print("\nGoal Reached:", goal_reached)
+  print("Final Derived Facts:", engine.facts)
